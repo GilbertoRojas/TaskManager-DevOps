@@ -49,7 +49,7 @@ def create_app(db_path=None):
 
     def validar(datos, parcial=False):
         nombre = (datos.get("nombre") or "").strip()
-        if not parcial and not nombre and not datos.get("descripcion"):
+        if not parcial and not nombre:
             return "El nombre de la tarea es obligatorio"
         if parcial and "nombre" in datos and not nombre:
             return "El nombre de la tarea es obligatorio"

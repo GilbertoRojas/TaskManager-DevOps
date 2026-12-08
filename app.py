@@ -94,6 +94,15 @@ def create_app(db_path=None):
         db.commit()
         return jsonify({"mensaje": "Tarea actualizada correctamente", "tarea": nuevo})
 
+    @app.delete("/api/tareas/<int:tarea_id>")
+    def eliminar_tarea(tarea_id):
+        db = get_db()
+        cursor = db.execute("DELETE FROM tareas WHERE id = ?", (tarea_id,))
+        db.commit()
+        if cursor.rowcount == 0:
+            return jsonify({"error": "Tarea no encontrada"}), 404
+        return jsonify({"mensaje": "Tarea eliminada correctamente"})
+
 
     return app
 

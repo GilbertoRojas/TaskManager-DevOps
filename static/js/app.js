@@ -39,6 +39,7 @@ function celdaEstado(t) {
 function botones(t) {
   let html = "";
   html += `<button class="secundario" onclick='editar(${JSON.stringify(t)})'>Editar</button>`;
+  html += `<button class="peligro" onclick="eliminar(${t.id})">Eliminar</button>`;
   return html;
 }
 
@@ -79,6 +80,14 @@ function editar(t) {
   document.getElementById("cancelar").hidden = false;
 }
 document.getElementById("cancelar").addEventListener("click", limpiarFormulario);
+
+async function eliminar(id) {
+  if (!confirm("¿Eliminar esta tarea?")) return;
+  const respuesta = await fetch(`${api}/${id}`, { method: "DELETE" });
+  const resultado = await respuesta.json();
+  mostrarMensaje(resultado.mensaje || resultado.error, respuesta.ok ? "ok" : "error");
+  cargarTareas();
+}
 
 
 cargarTareas();

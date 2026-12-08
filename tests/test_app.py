@@ -49,3 +49,9 @@ def test_cp04_editar_tarea(cliente):
     respuesta = cliente.put(f"/api/tareas/{tarea_id}", json={"nombre": "Documentacion final"})
     assert respuesta.status_code == 200
     assert cliente.get("/api/tareas").get_json()[0]["nombre"] == "Documentacion final"
+
+
+def test_cp05_eliminar_tarea(cliente):
+    tarea_id = registrar(cliente).get_json()["tarea"]["id"]
+    assert cliente.delete(f"/api/tareas/{tarea_id}").status_code == 200
+    assert cliente.get("/api/tareas").get_json() == []

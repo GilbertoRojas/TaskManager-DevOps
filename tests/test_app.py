@@ -55,3 +55,18 @@ def test_cp05_eliminar_tarea(cliente):
     tarea_id = registrar(cliente).get_json()["tarea"]["id"]
     assert cliente.delete(f"/api/tareas/{tarea_id}").status_code == 200
     assert cliente.get("/api/tareas").get_json() == []
+
+
+def test_cp06_cambiar_estado(cliente):
+    tarea_id = registrar(cliente).get_json()["tarea"]["id"]
+    respuesta = cliente.patch(f"/api/tareas/{tarea_id}/estado", json={"estado": "En proceso"})
+    assert respuesta.status_code == 200
+    assert cliente.get("/api/tareas").get_json()[0]["estado"] == "En proceso"
+    invalido = cliente.patch(f"/api/tareas/{tarea_id}/estado", json={"estado": "Archivada"})
+    assert invalido.status_code == 400
+
+
+def test_cp07_seleccionar_prioridad(cliente):
+    datos = registrar(cliente, prioridad="Baja").get_json()
+    assert datos["tarea"]["prioridad"] == "Baja"
+    assert registrar(cliente, prioridad="Urgente").status_code == 400

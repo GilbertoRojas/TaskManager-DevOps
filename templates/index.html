@@ -18,6 +18,11 @@
         <input type="hidden" id="tarea-id">
         <label>Nombre <input type="text" id="nombre" placeholder="Nombre de la tarea"></label>
         <label>Descripción <textarea id="descripcion" rows="2" placeholder="Descripción"></textarea></label>
+        <label>Prioridad
+          <select id="prioridad">
+            <option>Alta</option><option selected>Media</option><option>Baja</option>
+          </select>
+        </label>
         <div class="acciones">
           <button type="submit" id="guardar">Guardar tarea</button>
           <button type="button" id="cancelar" class="secundario" hidden>Cancelar edición</button>

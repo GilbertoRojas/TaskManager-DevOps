@@ -4,6 +4,9 @@ import sqlite3
 
 from flask import Flask, g, jsonify, render_template, request
 
+PRIORIDADES = ("Alta", "Media", "Baja")
+ESTADOS = ("Pendiente", "En proceso", "Terminada")
+
 
 def create_app(db_path=None):
     app = Flask(__name__)
@@ -50,6 +53,9 @@ def create_app(db_path=None):
             return "El nombre de la tarea es obligatorio"
         if parcial and "nombre" in datos and not nombre:
             return "El nombre de la tarea es obligatorio"
+        prioridad = datos.get("prioridad")
+        if prioridad is not None and prioridad not in PRIORIDADES:
+            return "La prioridad debe ser Alta, Media o Baja"
         return None
 
     @app.get("/api/tareas")
@@ -103,6 +109,17 @@ def create_app(db_path=None):
             return jsonify({"error": "Tarea no encontrada"}), 404
         return jsonify({"mensaje": "Tarea eliminada correctamente"})
 
+    @app.patch("/api/tareas/<int:tarea_id>/estado")
+    def cambiar_estado(tarea_id):
+        estado = (request.get_json(silent=True) or {}).get("estado")
+        if estado not in ESTADOS:
+            return jsonify({"error": "El estado debe ser Pendiente, En proceso o Terminada"}), 400
+        db = get_db()
+        cursor = db.execute("UPDATE tareas SET estado = ? WHERE id = ?", (estado, tarea_id))
+        db.commit()
+        if cursor.rowcount == 0:
+            return jsonify({"error": "Tarea no encontrada"}), 404
+        return jsonify({"mensaje": "Estado actualizado", "estado": estado})
 
     return app
 

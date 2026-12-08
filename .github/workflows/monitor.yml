@@ -1,0 +1,38 @@
+name: Monitoreo de TaskManager
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  monitorear:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verificar disponibilidad y tiempo de respuesta
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          for intento in 1 2 3; do
+            resultado=$(curl -s -o salud.json -w "%{http_code} %{time_total}" --max-time 90 "$APP_URL/api/salud")
+            codigo=${resultado% *}; tiempo=${resultado#* }
+            echo "Intento $intento: codigo HTTP $codigo, tiempo de respuesta $tiempo s"
+            echo "| $intento | $codigo | $tiempo s |" >> filas.txt
+            sleep 5
+          done
+          {
+            echo "## Monitoreo de $APP_URL"
+            echo "| Intento | Codigo HTTP | Tiempo de respuesta |"
+            echo "|---|---|---|"
+            cat filas.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat salud.json
+          grep -q '"estado":"ok"' salud.json
+
+      - name: Verificar consulta de tareas
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          curl -s --max-time 60 "$APP_URL/api/tareas" | tee tareas.json
+          python3 -c "import json; d=json.load(open('tareas.json')); print('Tareas registradas:', len(d))"

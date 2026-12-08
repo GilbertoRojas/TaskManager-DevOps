@@ -45,6 +45,6 @@ pytest -v
 
 ## Despliegue
 
-URL pública: https://TU-URL.onrender.com
+URL pública: https://taskmanager-devops-vc9e.onrender.com
 
 Render, comando de instalación `pip install -r requirements.txt` y comando de inicio `gunicorn app:app`.

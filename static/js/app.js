@@ -38,6 +38,7 @@ function celdaEstado(t) {
 
 function botones(t) {
   let html = "";
+  html += `<button class="secundario" onclick='editar(${JSON.stringify(t)})'>Editar</button>`;
   return html;
 }
 
@@ -67,7 +68,17 @@ function limpiarFormulario() {
   formulario.reset();
   document.getElementById("tarea-id").value = "";
   document.getElementById("titulo-formulario").textContent = "Nueva tarea";
+  document.getElementById("cancelar").hidden = true;
 }
+
+function editar(t) {
+  document.getElementById("tarea-id").value = t.id;
+  document.getElementById("nombre").value = t.nombre;
+  document.getElementById("descripcion").value = t.descripcion || "";
+  document.getElementById("titulo-formulario").textContent = `Editar tarea #${t.id}`;
+  document.getElementById("cancelar").hidden = false;
+}
+document.getElementById("cancelar").addEventListener("click", limpiarFormulario);
 
 
 cargarTareas();

@@ -73,6 +73,27 @@ def create_app(db_path=None):
         tarea = db.execute("SELECT * FROM tareas WHERE id = ?", (cursor.lastrowid,)).fetchone()
         return jsonify({"mensaje": "Tarea registrada correctamente", "tarea": dict(tarea)}), 201
 
+    @app.put("/api/tareas/<int:tarea_id>")
+    def editar_tarea(tarea_id):
+        datos = request.get_json(silent=True) or {}
+        error = validar(datos, parcial=True)
+        if error:
+            return jsonify({"error": error}), 400
+        db = get_db()
+        tarea = db.execute("SELECT * FROM tareas WHERE id = ?", (tarea_id,)).fetchone()
+        if tarea is None:
+            return jsonify({"error": "Tarea no encontrada"}), 404
+        nuevo = dict(tarea)
+        for campo in ("nombre", "descripcion", "prioridad"):
+            if campo in datos:
+                nuevo[campo] = (datos[campo] or "").strip()
+        db.execute(
+            "UPDATE tareas SET nombre = ?, descripcion = ?, prioridad = ? WHERE id = ?",
+            (nuevo["nombre"], nuevo["descripcion"], nuevo["prioridad"], tarea_id),
+        )
+        db.commit()
+        return jsonify({"mensaje": "Tarea actualizada correctamente", "tarea": nuevo})
+
 
     return app
 

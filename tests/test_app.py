@@ -42,3 +42,10 @@ def test_cp03_consultar_tareas(cliente):
     registrar(cliente, "Tarea dos")
     tareas = cliente.get("/api/tareas").get_json()
     assert [t["nombre"] for t in tareas] == ["Tarea uno", "Tarea dos"]
+
+
+def test_cp04_editar_tarea(cliente):
+    tarea_id = registrar(cliente).get_json()["tarea"]["id"]
+    respuesta = cliente.put(f"/api/tareas/{tarea_id}", json={"nombre": "Documentacion final"})
+    assert respuesta.status_code == 200
+    assert cliente.get("/api/tareas").get_json()[0]["nombre"] == "Documentacion final"

@@ -12,6 +12,27 @@
     <p>Gestión de tareas de TechSolutions</p>
   </header>
   <main>
+    <section class="tarjeta">
+      <h2 id="titulo-formulario">Nueva tarea</h2>
+      <form id="formulario">
+        <input type="hidden" id="tarea-id">
+        <label>Nombre <input type="text" id="nombre" placeholder="Nombre de la tarea"></label>
+        <label>Descripción <textarea id="descripcion" rows="2" placeholder="Descripción"></textarea></label>
+        <div class="acciones">
+          <button type="submit" id="guardar">Guardar tarea</button>
+        </div>
+      </form>
+      <p id="mensaje" role="status"></p>
+    </section>
+    <section class="tarjeta">
+      <h2>Tareas registradas</h2>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Nombre</th><th>Descripción</th><th>Prioridad</th><th>Estado</th><th>Acciones</th></tr>
+        </thead>
+        <tbody id="lista"></tbody>
+      </table>
+    </section>
   </main>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>

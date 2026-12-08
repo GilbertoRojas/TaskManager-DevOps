@@ -44,6 +44,35 @@ def create_app(db_path=None):
     def salud():
         return jsonify({"estado": "ok", "servicio": "TaskManager"})
 
+    def validar(datos, parcial=False):
+        nombre = (datos.get("nombre") or "").strip()
+        if not parcial and not nombre:
+            return "El nombre de la tarea es obligatorio"
+        if parcial and "nombre" in datos and not nombre:
+            return "El nombre de la tarea es obligatorio"
+        return None
+
+    @app.get("/api/tareas")
+    def consultar_tareas():
+        filas = get_db().execute("SELECT * FROM tareas ORDER BY id").fetchall()
+        return jsonify([dict(f) for f in filas])
+
+    @app.post("/api/tareas")
+    def registrar_tarea():
+        datos = request.get_json(silent=True) or {}
+        error = validar(datos)
+        if error:
+            return jsonify({"error": error}), 400
+        db = get_db()
+        cursor = db.execute(
+            "INSERT INTO tareas (nombre, descripcion, prioridad) VALUES (?, ?, ?)",
+            (datos["nombre"].strip(), (datos.get("descripcion") or "").strip(),
+             datos.get("prioridad") or "Media"),
+        )
+        db.commit()
+        tarea = db.execute("SELECT * FROM tareas WHERE id = ?", (cursor.lastrowid,)).fetchone()
+        return jsonify({"mensaje": "Tarea registrada correctamente", "tarea": dict(tarea)}), 201
+
 
     return app
 

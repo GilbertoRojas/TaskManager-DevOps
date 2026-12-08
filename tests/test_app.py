@@ -20,3 +20,25 @@ def test_salud(cliente):
     respuesta = cliente.get("/api/salud")
     assert respuesta.status_code == 200
     assert respuesta.get_json()["estado"] == "ok"
+
+
+def test_cp01_registrar_tarea(cliente):
+    respuesta = registrar(cliente)
+    assert respuesta.status_code == 201
+    datos = respuesta.get_json()
+    assert datos["mensaje"] == "Tarea registrada correctamente"
+    assert datos["tarea"]["nombre"] == "Elaborar documentacion"
+    assert datos["tarea"]["estado"] == "Pendiente"
+
+
+def test_cp02_registrar_tarea_sin_nombre(cliente):
+    respuesta = cliente.post("/api/tareas", json={"nombre": "  ", "descripcion": "x"})
+    assert respuesta.status_code == 400
+    assert "obligatorio" in respuesta.get_json()["error"]
+
+
+def test_cp03_consultar_tareas(cliente):
+    registrar(cliente, "Tarea uno")
+    registrar(cliente, "Tarea dos")
+    tareas = cliente.get("/api/tareas").get_json()
+    assert [t["nombre"] for t in tareas] == ["Tarea uno", "Tarea dos"]

@@ -33,7 +33,10 @@ function escapar(texto) {
 }
 
 function celdaEstado(t) {
-  return t.estado;
+  const estados = ["Pendiente", "En proceso", "Terminada"];
+  return `<select onchange="cambiarEstado(${t.id}, this.value)">` +
+    estados.map((e) => `<option ${e === t.estado ? "selected" : ""}>${e}</option>`).join("") +
+    "</select>";
 }
 
 function botones(t) {
@@ -50,6 +53,7 @@ formulario.addEventListener("submit", async (evento) => {
     nombre: document.getElementById("nombre").value,
     descripcion: document.getElementById("descripcion").value,
   };
+  datos.prioridad = document.getElementById("prioridad").value;
   const respuesta = await fetch(id ? `${api}/${id}` : api, {
     method: id ? "PUT" : "POST",
     headers: { "Content-Type": "application/json" },
@@ -76,6 +80,7 @@ function editar(t) {
   document.getElementById("tarea-id").value = t.id;
   document.getElementById("nombre").value = t.nombre;
   document.getElementById("descripcion").value = t.descripcion || "";
+  document.getElementById("prioridad").value = t.prioridad;
   document.getElementById("titulo-formulario").textContent = `Editar tarea #${t.id}`;
   document.getElementById("cancelar").hidden = false;
 }
@@ -89,5 +94,15 @@ async function eliminar(id) {
   cargarTareas();
 }
 
+async function cambiarEstado(id, estado) {
+  const respuesta = await fetch(`${api}/${id}/estado`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ estado }),
+  });
+  const resultado = await respuesta.json();
+  mostrarMensaje(resultado.mensaje || resultado.error, respuesta.ok ? "ok" : "error");
+  cargarTareas();
+}
 
 cargarTareas();
